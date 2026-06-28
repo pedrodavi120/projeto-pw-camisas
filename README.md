@@ -2,7 +2,7 @@
 
 ![Logo APEX SHIRTS](template-apex-static/images/logo-apex-branco.png)
 
-Bem-vindo ao **APEX SHIRTS**, uma loja virtual (e-commerce) de camisetas premium desenvolvida como prova prática de Programação Web.
+Bem-vindo ao **APEX SHIRTS**, uma loja virtual (e-commerce) de camisetas premium desenvolvida como prova prática de Programação Web, mas melhor desenvolvida para portfólio.
 
 ---
 
