@@ -2,7 +2,7 @@
 
 ![Logo APEX SHIRTS](template-apex-static/images/logo-apex-branco.png)
 
-Bem-vindo ao **APEX SHIRTS**, uma loja virtual (e-commerce) de camisetas premium desenvolvida como prova prática de Programação Web.
+Bem-vindo ao **APEX SHIRTS**, uma loja virtual (e-commerce) de camisetas premium desenvolvida como prova prática de Programação Web, mas melhor desenvolvida para portfólio.
 
 ---
 
@@ -67,4 +67,4 @@ mvn spring-boot:run
 mvn spring-boot:run
 ```
 
-Acesse a aplicação em: **[http://localhost:8080](http://localhost:8080)**
+Acesse a aplicação em: **[apex-shirts.onrender.com](https://apex-shirts.onrender.com)**
