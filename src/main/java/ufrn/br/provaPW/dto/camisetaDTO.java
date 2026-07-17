@@ -4,6 +4,7 @@ import lombok.Data;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Min;
 
 import java.math.BigDecimal;
 
@@ -38,6 +39,10 @@ public class camisetaDTO {
 
     private String imgUrl;
 
+    @NotNull(message = "O estoque é obrigatório")
+    @Min(value = 0, message = "O estoque não pode ser negativo")
+    private Integer estoque = 10;
+
     // Getters e setters manuais para garantir compilação caso o Lombok falhe
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -55,4 +60,6 @@ public class camisetaDTO {
     public void setTamanho(String tamanho) { this.tamanho = tamanho; }
     public String getImgUrl() { return imgUrl; }
     public void setImgUrl(String imgUrl) { this.imgUrl = imgUrl; }
+    public Integer getEstoque() { return estoque; }
+    public void setEstoque(Integer estoque) { this.estoque = estoque; }
 }

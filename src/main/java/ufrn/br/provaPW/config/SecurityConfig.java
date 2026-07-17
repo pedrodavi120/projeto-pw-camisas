@@ -20,12 +20,13 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                // Questão 15: Controle de Acesso Baseado em Papéis (RBAC)
-                .requestMatchers("/css/**", "/images/**", "/js/**").permitAll()
-                .requestMatchers("/login", "/logout").permitAll()
-                // Questão 15: Cadastro e Exclusão exclusivos para ADMIN
+                // CSS, images, and JS must be public
+                .requestMatchers("/css/**", "/images/**", "/js/**", "/webjars/**").permitAll()
+                // Public e-commerce pages: Home, Product Details, Login, Logout, Cart actions and Error page
+                .requestMatchers("/", "/index", "/detalhe/**", "/adicionarCarrinho", "/verCarrinho", "/login", "/logout", "/error", "/busca").permitAll()
+                // Admin dashboard and product management options (create, edit, delete, restore)
                 .requestMatchers("/cadastro", "/editar", "/deletar", "/restaurar", "/salvar", "/admin").hasRole("ADMIN")
-                // Questão 15: Demais rotas exigem autenticação
+                // All other endpoints (like /finalizarCompra) require authentication
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form // Questão 15: Página de login padrão

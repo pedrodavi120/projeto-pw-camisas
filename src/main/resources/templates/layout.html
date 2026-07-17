@@ -66,18 +66,41 @@
         </div>
     </header>
 
-    <!-- Global Alerts Section (Included in layout body or called via replacement) -->
-    <div th:fragment="alerts" class="alert-container">
+    <!-- Global Alerts Section (Rendered as premium floating toasts) -->
+    <div th:fragment="alerts" id="toast-container" style="position: fixed; top: 100px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 15px; max-width: 420px; width: 100%;">
         <!-- Success Flash Message -->
-        <div th:if="${mensagem}" class="custom-alert alert-success-custom">
-            <span th:text="${mensagem}">Operação realizada com sucesso!</span>
-            <button class="btn-close" onclick="this.parentElement.style.display='none'">&times;</button>
+        <div th:if="${mensagem}" class="premium-toast toast-success" id="success-toast">
+            <div class="toast-body">
+                <span class="toast-icon">✓</span>
+                <span th:text="${mensagem}">Operação realizada com sucesso!</span>
+            </div>
+            <button class="toast-close" onclick="dismissToast('success-toast')">&times;</button>
         </div>
         <!-- Error Flash Message -->
-        <div th:if="${erro}" class="custom-alert alert-danger-custom">
-            <span th:text="${erro}">Ocorreu um erro no processamento.</span>
-            <button class="btn-close" onclick="this.parentElement.style.display='none'">&times;</button>
+        <div th:if="${erro}" class="premium-toast toast-error" id="error-toast">
+            <div class="toast-body">
+                <span class="toast-icon">✕</span>
+                <span th:text="${erro}">Ocorreu um erro no processamento.</span>
+            </div>
+            <button class="toast-close" onclick="dismissToast('error-toast')">&times;</button>
         </div>
+        
+        <script>
+            function dismissToast(id) {
+                const toast = document.getElementById(id);
+                if (toast) {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(50px)';
+                    setTimeout(() => toast.remove(), 400);
+                }
+            }
+            if (document.getElementById('success-toast')) {
+                setTimeout(() => dismissToast('success-toast'), 6000);
+            }
+            if (document.getElementById('error-toast')) {
+                setTimeout(() => dismissToast('error-toast'), 6000);
+            }
+        </script>
     </div>
 
     <!-- Main Content Placeholder -->
@@ -86,8 +109,58 @@
     </main>
 
     <!-- Footer Fragment -->
-    <footer th:fragment="footer" class="footer-section">
-        <p>&copy; 2026 APEX SHIRTS. Todos os direitos reservados. Projeto Prático de Programação Web.</p>
+    <footer th:fragment="footer" style="background-color: #0b0b0c; color: #ffffff; padding: 60px 5% 30px 5%; font-family: var(--font-body); font-size: 0.85rem; border-top: 1px solid rgba(255,255,255,0.08);">
+        <div class="row mb-5">
+            <!-- Col 1: Brand Info -->
+            <div class="col-lg-4 mb-4 mb-lg-0">
+                <img th:src="@{/images/logo-apex-branco.png}" src="/images/logo-apex-branco.png" alt="APEX SHIRTS" style="height: 32px; width: auto; margin-bottom: 20px;">
+                <p style="color: rgba(255,255,255,0.6); line-height: 1.6; max-width: 300px;">
+                    Criamos roupas oversized e minimalistas com a mais alta qualidade do mercado urbano. Vista a atitude urbana da Apex.
+                </p>
+                <div class="d-flex gap-3 mt-3">
+                    <span style="color: rgba(255,255,255,0.4); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Siga-nos: @apex_shirts</span>
+                </div>
+            </div>
+            
+            <!-- Col 2: Navigation Links -->
+            <div class="col-md-4 col-lg-2 mb-4 mb-md-0">
+                <h4 style="font-family: var(--font-heading); font-size: 0.8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; color: var(--purple-neon);">Coleções</h4>
+                <ul style="list-style: none; padding: 0; margin: 0; line-height: 2;">
+                    <li><a th:href="@{/index(categoria='basica')}" style="color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Básicas</a></li>
+                    <li><a th:href="@{/index(categoria='oversized')}" style="color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Oversized</a></li>
+                    <li><a th:href="@{/index(categoria='estampada')}" style="color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Estampadas</a></li>
+                    <li><a th:href="@{/index}" style="color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Ver Tudo</a></li>
+                </ul>
+            </div>
+            
+            <!-- Col 3: Support Links -->
+            <div class="col-md-4 col-lg-2 mb-4 mb-md-0">
+                <h4 style="font-family: var(--font-heading); font-size: 0.8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; color: var(--purple-neon);">Suporte</h4>
+                <ul style="list-style: none; padding: 0; margin: 0; line-height: 2;">
+                    <li><a href="#" style="color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Ajuda & Contato</a></li>
+                    <li><a href="#" style="color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Envios & Entregas</a></li>
+                    <li><a href="#" style="color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Trocas & Devoluções</a></li>
+                    <li><a href="#" style="color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Termos de Uso</a></li>
+                </ul>
+            </div>
+            
+            <!-- Col 4: Newsletter -->
+            <div class="col-md-4 col-lg-4">
+                <h4 style="font-family: var(--font-heading); font-size: 0.8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; color: var(--purple-neon);">Fique por Dentro</h4>
+                <p style="color: rgba(255,255,255,0.6); margin-bottom: 15px;">Assine a nossa newsletter para receber novidades e cupons exclusivos.</p>
+                <form action="#" method="get" onsubmit="alert('E-mail cadastrado!'); this.reset(); return false;" class="d-flex gap-2">
+                    <input type="email" placeholder="Seu melhor e-mail" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); border-radius: 4px; padding: 10px 15px; color: white; flex-grow: 1; outline: none; font-size: 0.8rem;" required>
+                    <button type="submit" style="background-color: var(--purple-deep); border: none; border-radius: 4px; color: white; padding: 10px 20px; font-weight: bold; cursor: pointer; transition: background 0.3s;" onmouseover="this.style.backgroundColor='#9333ea'" onmouseout="this.style.backgroundColor='var(--purple-deep)'">Ok</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Bottom Divider -->
+        <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 25px; text-align: center;">
+            <p style="color: rgba(255,255,255,0.4); margin: 0; font-size: 0.75rem;">
+                &copy; 2026 APEX SHIRTS. Todos os direitos reservados. Desenvolvido por Pedro Davi e Thiago de Lima.
+            </p>
+        </div>
     </footer>
 
     <!-- Bootstrap 5 Bundle JS (Optional but useful for modal/alerts) -->

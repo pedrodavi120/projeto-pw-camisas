@@ -8,5 +8,5 @@ import java.util.List;
 
 @Repository
 public interface camisetasRepository extends JpaRepository<camisetas, Long> {
-    List<camisetas> findByIsDeletedNull(); // Método para encontrar camisetas que não foram deletadas'
+    List<camisetas> findByIsDeletedNull(); // Método para encontrar camisetas que não foram deletadas
 }

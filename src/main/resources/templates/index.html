@@ -53,16 +53,24 @@
     <!-- Global Messages/Alerts -->
     <div th:replace="~{layout :: alerts}"></div>
 
-    <!-- Filters Section -->
-    <div class="filters-container" id="products">
-        <button class="filter-btn active">Todos</button>
-        <button class="filter-btn">Básicas</button>
-        <button class="filter-btn">Oversized</button>
-        <button class="filter-btn">Estampadas</button>
-        <button class="filter-btn">Manga Longa</button>
-        <button class="filter-btn">Gola Alta</button>
-        <button class="filter-btn">Algodão Pima</button>
-        <button class="filter-btn">Esportivas</button>
+    <!-- Search and Filters Section -->
+    <div class="filters-container" id="products" style="margin-top: 50px;">
+        <form th:action="@{/busca}" method="get" class="search-form-custom d-flex gap-2" style="width: 100%; max-width: 600px; margin: 0 auto 20px auto;">
+            <input type="text" name="busca" class="form-control-custom" placeholder="Buscar por camiseta..." style="margin-bottom: 0;">
+            <button type="submit" class="btn-black" style="padding: 10px 25px; min-width: 120px;">Buscar</button>
+        </form>
+        
+        <!-- Category Filters -->
+        <div class="d-flex gap-2 justify-content-center flex-wrap" style="width: 100%;">
+            <a th:href="@{/index} + '#products'" class="filter-btn" th:classappend="${categoriaSelecionada == null} ? 'active' : ''">Todos</a>
+            <a th:href="@{/index(categoria='basica')} + '#products'" class="filter-btn" th:classappend="${categoriaSelecionada == 'basica'} ? 'active' : ''">Básicas</a>
+            <a th:href="@{/index(categoria='oversized')} + '#products'" class="filter-btn" th:classappend="${categoriaSelecionada == 'oversized'} ? 'active' : ''">Oversized</a>
+            <a th:href="@{/index(categoria='estampada')} + '#products'" class="filter-btn" th:classappend="${categoriaSelecionada == 'estampada'} ? 'active' : ''">Estampadas</a>
+            <a th:href="@{/index(categoria='manga')} + '#products'" class="filter-btn" th:classappend="${categoriaSelecionada == 'manga'} ? 'active' : ''">Manga Longa</a>
+            <a th:href="@{/index(categoria='gola')} + '#products'" class="filter-btn" th:classappend="${categoriaSelecionada == 'gola'} ? 'active' : ''">Gola Alta</a>
+            <a th:href="@{/index(categoria='pima')} + '#products'" class="filter-btn" th:classappend="${categoriaSelecionada == 'pima'} ? 'active' : ''">Algodão Pima</a>
+            <a th:href="@{/index(categoria='esportiva')} + '#products'" class="filter-btn" th:classappend="${categoriaSelecionada == 'esportiva'} ? 'active' : ''">Esportivas</a>
+        </div>
     </div>
 
     <!-- Product Grid Section -->
@@ -73,72 +81,96 @@
         <div class="product-grid">
             <div class="product-card" th:each="item : ${camisetas}">
                 <!-- Image Container with bottom-right diagonal cut -->
-                <div class="product-image-container">
+                <div class="product-image-container" style="position: relative;">
                     <img th:src="@{${item.imgUrl}}" src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=500" alt="Imagem do Produto">
+                    <!-- Overlay de Esgotado -->
+                    <div th:if="${item.estoque != null and item.estoque <= 0}" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; letter-spacing: 2px; font-size: 0.9rem;">
+                        ESGOTADO
+                    </div>
                 </div>
                 <!-- Product Information -->
-                <div class="product-info">
-                    <h3 class="product-name" th:text="${item.nome}">Camiseta Minimalista</h3>
-                    <p class="product-price" th:text="'R$ ' + ${item.preco}">R$ 180,00</p>
+                <div class="product-info" style="padding: 20px;">
+                    <h3 class="product-name" th:text="${item.nome}" style="font-weight: 600; margin-bottom: 8px;">Camiseta Minimalista</h3>
+                    <p class="product-price" th:text="'R$ ' + ${item.preco}" style="font-weight: 700; font-size: 1.05rem; margin-bottom: 15px;">R$ 180,00</p>
                     
                     <!-- Hover Actions -->
-                    <div class="product-actions">
-                        <a th:href="@{/adicionarCarrinho(id=${item.id})}" class="btn-card">Adicionar</a>
-                        <a th:href="@{/detalhe/{id}(id=${item.id})}" class="btn-card">Detalhes</a>
+                    <div class="product-actions" style="margin-top: 5px;">
+                        <a th:if="${item.estoque != null and item.estoque > 0}" th:href="@{/adicionarCarrinho(id=${item.id}, tamanho='M')}" class="btn-black" style="font-size: 0.75rem; padding: 8px 15px; border-radius: 4px;">Adicionar</a>
+                        <span th:if="${item.estoque != null and item.estoque <= 0}" class="btn-black" style="font-size: 0.75rem; padding: 8px 15px; border-radius: 4px; opacity: 0.5; cursor: not-allowed; text-decoration: line-through;">Esgotado</span>
+                        <a th:href="@{/detalhe/{id}(id=${item.id})}" class="btn-outline" style="font-size: 0.75rem; padding: 8px 15px; border-radius: 4px; display: inline-block;">Detalhes</a>
                     </div>
                 </div>
             </div>
             
-            <!-- Static Placeholder Cards shown if backend lists empty during development -->
-            <div class="product-card" th:if="${#lists.isEmpty(camisetas)}">
-                <div class="product-image-container">
-                    <img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=500" alt="Camiseta Pima Premium">
+            <!-- Message if list is empty -->
+            <div th:if="${#lists.isEmpty(camisetas)}" class="text-center py-5" style="width: 100%; grid-column: 1 / -1;">
+                <p style="color: var(--text-muted); font-size: 1.1rem; letter-spacing: 1px; text-transform: uppercase;">Nenhuma camiseta encontrada nesta seleção.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Premium Lookbook Banner Section (No cards, larger, ultra-premium) -->
+    <section class="premium-lookbook">
+        <div class="premium-lookbook-content">
+            <div class="row align-items-center">
+                <div class="col-lg-5 col-md-6 mb-5 mb-md-0">
+                    <span class="lookbook-tag">Coleção Exclusiva 2026</span>
+                    <h2 class="lookbook-title">APEX HEAVYWEIGHT<br>ESSENTIALS</h2>
+                    <p class="lookbook-desc">
+                        Inspirada no minimalismo urbano e na cultura streetwear de alta qualidade. Nossas camisetas oversized combinam conforto extremo, durabilidade superior e design contemporâneo de ponta. Produzidas com algodão premium colhido de forma ética.
+                    </p>
+                    <a th:href="@{#products}" class="btn-lookbook">Explorar Modelos</a>
                 </div>
-                <div class="product-info">
-                    <h3 class="product-name">Camiseta Pima Premium</h3>
-                    <p class="product-price">R$ 180</p>
-                    <div class="product-actions">
-                        <a href="#" class="btn-card">Adicionar</a>
-                        <a href="#" class="btn-card">Detalhes</a>
-                    </div>
+                <div class="col-lg-7 col-md-6 lookbook-img-container">
+                    <img th:src="@{/images/camisa-ov2.png}" src="images/camisa-ov2.png" alt="Oversized fit back" class="lookbook-img lookbook-img-back">
+                    <img th:src="@{/images/camisa-ov1.png}" src="images/camisa-ov1.png" alt="Oversized fit front" class="lookbook-img lookbook-img-front">
                 </div>
             </div>
-            <div class="product-card" th:if="${#lists.isEmpty(camisetas)}">
-                <div class="product-image-container">
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500" alt="Camiseta Heavyweight Oversized">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Camiseta Heavyweight Oversized</h3>
-                    <p class="product-price">R$ 220</p>
-                    <div class="product-actions">
-                        <a href="#" class="btn-card">Adicionar</a>
-                        <a href="#" class="btn-card">Detalhes</a>
-                    </div>
-                </div>
+        </div>
+    </section>
+
+    <!-- Nike-style Technology Block -->
+    <section style="background-color: #0b0b0c; color: white; padding: 75px 5%; text-align: center;">
+        <div style="max-width: 800px; margin: 0 auto;">
+            <span style="color: var(--purple-neon); font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">TECNOLOGIA APEX-FIT</span>
+            <h2 style="font-family: var(--font-heading); font-size: 2.5rem; font-weight: 800; margin-top: 10px; margin-bottom: 20px; text-transform: uppercase; letter-spacing: -0.5px;">Fio 20.1 Penteado de Alta Gramatura</h2>
+            <p style="color: rgba(255,255,255,0.7); font-size: 1rem; line-height: 1.7; margin-bottom: 0;">
+                O segredo do caimento perfeito está no tecido estruturado de 220 GSM (Grams per Square Meter). Ele garante que a modelagem permaneça intacta após diversas lavagens, proporcionando toque extremamente macio na pele e caimento reto impecável nos ombros.
+            </p>
+        </div>
+    </section>
+
+    <!-- Sobre Nós & Nossos Valores Section -->
+    <section class="page-container" style="padding-top: 100px; padding-bottom: 100px;">
+        <div class="row align-items-center">
+            <div class="col-md-5 mb-5 mb-md-0">
+                <span style="color: var(--purple-deep); font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">Quem Somos</span>
+                <h2 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800; margin-top: 10px; margin-bottom: 20px; text-transform: uppercase; letter-spacing: -0.5px;">A Cultura APEX SHIRTS</h2>
+                <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 15px;">
+                    Fundada em 2026, a APEX SHIRTS surgiu com o propósito de redefinir o guarda-roupa básico do jovem urbano. Acreditamos que a simplicidade é a sofisticação máxima e que cada peça deve ter um caimento estruturado e confortável.
+                </p>
+                <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 0;">
+                    Unimos tecidos tecnológicos sustentáveis e modelagens urbanas oversized exclusivas para criar um produto resistente, durável e que expresse atitude em qualquer ocasião. Nosso compromisso é com a excelência em costura, acabamento e sustentabilidade.
+                </p>
             </div>
-            <div class="product-card" th:if="${#lists.isEmpty(camisetas)}">
-                <div class="product-image-container">
-                    <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=500" alt="Camiseta Gola Alta Vintage">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Camiseta Gola Alta Vintage</h3>
-                    <p class="product-price">R$ 190</p>
-                    <div class="product-actions">
-                        <a href="#" class="btn-card">Adicionar</a>
-                        <a href="#" class="btn-card">Detalhes</a>
+            <div class="col-md-7 ps-md-5">
+                <span style="color: var(--purple-deep); font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; display: block; margin-bottom: 25px;">Nossos Compromissos</span>
+                <div class="values-grid">
+                    <div class="value-item">
+                        <h4 class="value-title">Sustentabilidade</h4>
+                        <p class="value-text">Algodão 100% orgânico colhido de forma ética e justa.</p>
                     </div>
-                </div>
-            </div>
-            <div class="product-card" th:if="${#lists.isEmpty(camisetas)}">
-                <div class="product-image-container">
-                    <img src="https://images.unsplash.com/photo-1501196354995-cbb51c65aaea?w=500" alt="Camiseta Classic Estampada">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Camiseta Classic Estampada</h3>
-                    <p class="product-price">R$ 150</p>
-                    <div class="product-actions">
-                        <a href="#" class="btn-card">Adicionar</a>
-                        <a href="#" class="btn-card">Detalhes</a>
+                    <div class="value-item">
+                        <h4 class="value-title">Estilo Atemporal</h4>
+                        <p class="value-text">Modelagens autorais e exclusivas que transcendem estações.</p>
+                    </div>
+                    <div class="value-item">
+                        <h4 class="value-title">Qualidade Superior</h4>
+                        <p class="value-text">Costuras duplas reforçadas e acabamento impecável nos ombros.</p>
+                    </div>
+                    <div class="value-item">
+                        <h4 class="value-title">Experiência Premium</h4>
+                        <p class="value-text">Embalagem colecionável especial inclusa em cada compra.</p>
                     </div>
                 </div>
             </div>

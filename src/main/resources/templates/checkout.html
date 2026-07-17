@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head th:replace="~{layout :: head('Finalizar Pedido')}">
+    <title>Finalizar Pedido</title>
+</head>
+<body>
+
+    <!-- Nav Bar -->
+    <header th:replace="~{layout :: nav(false)}"></header>
+
+    <!-- Main Container -->
+    <main class="page-container">
+        <h1 class="page-title">Finalizar Compra</h1>
+
+        <div class="row">
+            <!-- Delivery and Payment Form -->
+            <div class="col-md-7 mb-5">
+                <div class="form-container" style="max-width: 100%; margin-top: 0;">
+                    <h2 style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                        Dados de Entrega & Pagamento
+                    </h2>
+
+                    <!-- Alerta se houver erro de validação -->
+                    <div th:if="${erro}" class="custom-alert alert-danger-custom mb-4" style="margin-top: 0;">
+                        <span th:text="${erro}">Erro no processamento.</span>
+                    </div>
+
+                    <form th:action="@{/processarPagamento}" method="post" class="needs-validation">
+                        
+                        <!-- Nome Completo -->
+                        <div class="form-group">
+                            <label class="form-label" for="nome">Nome Completo</label>
+                            <input type="text" id="nome" name="nome" class="form-control-custom" placeholder="Ex: João da Silva" required>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="form-group">
+                            <label class="form-label" for="email">E-mail</label>
+                            <input type="email" id="email" name="email" class="form-control-custom" placeholder="seuemail@exemplo.com" required>
+                        </div>
+
+                        <!-- Endereço Completo -->
+                        <div class="form-group">
+                            <label class="form-label" for="endereco">Endereço de Entrega</label>
+                            <input type="text" id="endereco" name="endereco" class="form-control-custom" placeholder="Rua, número, complemento e bairro" required>
+                        </div>
+
+                        <!-- CEP e Cidade -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="cep">CEP</label>
+                                    <input type="text" id="cep" name="cep" class="form-control-custom" placeholder="00000-000" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="cidade">Cidade / UF</label>
+                                    <input type="text" id="cidade" name="cidade" class="form-control-custom" placeholder="Ex: Natal / RN" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Método de Pagamento -->
+                        <div class="form-group">
+                            <label class="form-label" for="metodoPagamento">Forma de Pagamento</label>
+                            <select id="metodoPagamento" name="metodoPagamento" class="form-control-custom" onchange="toggleCardDetails(this.value)" required>
+                                <option value="PIX">PIX (Aprovação Imediata)</option>
+                                <option value="Cartão de Crédito">Cartão de Crédito (Até 12x)</option>
+                                <option value="Boleto Bancário">Boleto Bancário</option>
+                            </select>
+                        </div>
+
+                        <!-- Detalhes do Cartão de Crédito (Oculto por padrão) -->
+                        <div id="cardDetails" style="display: none; background: rgba(0,0,0,0.02); padding: 20px; border: 1px solid var(--border-color); border-radius: 4px; margin-bottom: 20px;">
+                            <h3 style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 15px;">Dados do Cartão</h3>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="numCartao">Número do Cartão</label>
+                                <input type="text" id="numCartao" name="numCartao" class="form-control-custom" placeholder="0000 0000 0000 0000">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="nomeCartao">Nome Impresso no Cartão</label>
+                                <input type="text" id="nomeCartao" name="nomeCartao" class="form-control-custom" placeholder="Ex: JOAO D SILVA">
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label" for="validadeCartao">Validade</label>
+                                        <input type="text" id="validadeCartao" name="validadeCartao" class="form-control-custom" placeholder="MM/AA">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label" for="cvvCartao">CVV</label>
+                                        <input type="text" id="cvvCartao" name="cvvCartao" class="form-control-custom" placeholder="123">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botão de Finalização -->
+                        <button type="submit" class="btn-black w-100 mt-4" style="padding: 15px; font-size: 0.95rem;">
+                            Confirmar e Pagar
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Cart Summary Sidebar -->
+            <div class="col-md-5">
+                <div style="background-color: var(--card-bg); padding: 30px; border: 1px solid var(--border-color); border-radius: 4px;">
+                    <h2 style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                        Resumo do Pedido
+                    </h2>
+
+                    <!-- Lista de Itens do Carrinho na Sessão -->
+                    <div th:each="item : ${session.carrinho}" class="d-flex justify-content-between align-items-center mb-3 pb-3" style="border-bottom: 1px dashed var(--border-color);">
+                        <div>
+                            <span th:text="${item.camiseta.nome}" style="font-weight: 500; font-size: 0.9rem;">Nome do Item</span>
+                            <span th:text="'(x' + ${item.quantidade} + ')'" style="color: var(--text-muted); font-size: 0.8rem; margin-left: 5px;">x1</span>
+                            <div th:text="'Tamanho: ' + ${item.tamanhoSelecionado}" style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">M</div>
+                        </div>
+                        <strong th:text="'R$ ' + ${item.subtotal}" style="font-size: 0.9rem;">R$ 180,00</strong>
+                    </div>
+
+                    <!-- Total Geral -->
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-2">
+                        <span style="font-size: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Total do Pedido:</span>
+                        <strong th:text="'R$ ' + ${total}" style="font-size: 1.3rem; color: var(--purple-deep);">R$ 180,00</strong>
+                    </div>
+
+                    <div style="margin-top: 30px; font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; background-color: rgba(255, 255, 255, 0.03); padding: 15px; border-left: 3px solid var(--text-muted);">
+                        * Ao finalizar a compra, você concorda com nossos termos de serviço. O estoque será reservado apenas após a confirmação do pagamento.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{layout :: footer}"></footer>
+
+    <script>
+        function toggleCardDetails(val) {
+            var cardSec = document.getElementById('cardDetails');
+            var num = document.getElementById('numCartao');
+            var nome = document.getElementById('nomeCartao');
+            var valInput = document.getElementById('validadeCartao');
+            var cvv = document.getElementById('cvvCartao');
+            
+            if (val === 'Cartão de Crédito') {
+                cardSec.style.display = 'block';
+                num.required = true;
+                nome.required = true;
+                valInput.required = true;
+                cvv.required = true;
+            } else {
+                cardSec.style.display = 'none';
+                num.required = false;
+                nome.required = false;
+                valInput.required = false;
+                cvv.required = false;
+                
+                num.value = '';
+                nome.value = '';
+                valInput.value = '';
+                cvv.value = '';
+            }
+        }
+    </script>
+</body>
+</html>

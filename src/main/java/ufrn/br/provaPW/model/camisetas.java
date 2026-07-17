@@ -32,6 +32,7 @@ public class camisetas {
     
     private String imgUrl;
     private String codigoSku;
+    private Integer estoque = 10;
 
     // Métodos getters/setters manuais caso haja problemas com Lombok no compilador do usuário
     public Long getId() { return id; }
@@ -52,4 +53,6 @@ public class camisetas {
     public void setImgUrl(String imgUrl) { this.imgUrl = imgUrl; }
     public String getCodigoSku() { return codigoSku; }
     public void setCodigoSku(String codigoSku) { this.codigoSku = codigoSku; }
+    public Integer getEstoque() { return estoque; }
+    public void setEstoque(Integer estoque) { this.estoque = estoque; }
 }

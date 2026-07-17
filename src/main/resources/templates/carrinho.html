@@ -29,38 +29,66 @@
                         <tr>
                             <th>Produto</th>
                             <th>Imagem</th>
-                            <th>Marca</th>
                             <th>Tamanho</th>
-                            <th>Código SKU</th>
+                            <th>Quantidade</th>
                             <th>Preço Unitário</th>
+                            <th>Subtotal</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Loop through cart items stored in HTTP Session -->
+                        <!-- Loop through cart items (ItemCarrinho) stored in HTTP Session -->
                         <tr th:each="item : ${session.carrinho}">
-                            <td th:text="${item.nome}" style="font-weight: 500;">Camiseta Minimalista</td>
+                            <td th:text="${item.camiseta.nome}" style="font-weight: 500;">Camiseta Minimalista</td>
                             <td>
-                                <img th:src="@{${item.imgUrl}}" src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=100" class="table-img" alt="Thumbnail">
+                                <img th:src="@{${item.camiseta.imgUrl}}" src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=100" class="table-img" alt="Thumbnail">
                             </td>
-                            <td th:text="${item.marca}">APEX Shirts</td>
-                            <td th:text="${item.tamanho}">M</td>
-                            <td th:text="${item.codigoSku}">WVL-4002</td>
-                            <td th:text="'R$ ' + ${item.preco}">R$ 4000</td>
+                            <td th:text="${item.tamanhoSelecionado}">M</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <a th:href="@{/alterarQuantidade(id=${item.camiseta.id}, tamanho=${item.tamanhoSelecionado}, acao=-1)}" class="btn-outline" style="padding: 2px 8px; font-weight: bold; text-decoration: none;">-</a>
+                                    <span th:text="${item.quantidade}" style="font-weight: 600; min-width: 20px; text-align: center;">1</span>
+                                    <a th:href="@{/alterarQuantidade(id=${item.camiseta.id}, tamanho=${item.tamanhoSelecionado}, acao=1)}" class="btn-outline" style="padding: 2px 8px; font-weight: bold; text-decoration: none;">+</a>
+                                </div>
+                            </td>
+                            <td th:text="'R$ ' + ${item.camiseta.preco}">R$ 180,00</td>
+                            <td th:text="'R$ ' + ${item.subtotal}">R$ 180,00</td>
+                            <td>
+                                <a th:href="@{/removerCarrinho(id=${item.camiseta.id}, tamanho=${item.tamanhoSelecionado})}" style="color: #c0392b; font-size: 0.85rem; font-weight: 500; text-decoration: none;">Remover</a>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
-            <!-- Summary section -->
-            <div class="cart-summary">
-                <div>
-                    <span class="cart-total-label">Total da Compra</span>
-                    <!-- Total passed by backend controller -->
-                    <div class="cart-total-value" th:text="${total != null} ? 'R$ ' + ${total} : 'R$ 0,00'">R$ 0,00</div>
+            <!-- Cupom de Desconto Section -->
+            <div style="background-color: var(--card-bg); padding: 20px; border: 1px solid var(--border-color); margin-top: 25px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                <form th:action="@{/aplicarCupom}" method="post" class="d-flex gap-2" style="max-width: 400px; width: 100%;">
+                    <input type="text" name="codigoCupom" class="form-control-custom" placeholder="Cupom de Desconto (Ex: APEX10)" style="margin-bottom: 0;" required>
+                    <button type="submit" class="btn-black" style="white-space: nowrap; padding: 10px 20px;">Aplicar Cupom</button>
+                </form>
+                <div th:if="${cupomAtivo != null}" style="color: #27ae60; font-weight: 600; font-size: 0.9rem;">
+                    ✓ Cupom <span th:text="${cupomAtivo}"></span> ativo!
                 </div>
-                <div class="d-flex gap-3">
-                    <a th:href="@{/finalizarCompra}" class="btn-black">Finalizar Compra</a>
-                    <a th:href="@{/index}" class="btn-outline">Continuar Comprando</a>
+            </div>
+
+            <!-- Summary section -->
+            <div class="cart-summary" style="margin-top: 30px;">
+                <div style="text-align: right; width: 100%; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+                    <div style="margin-bottom: 8px; font-size: 0.9rem; color: var(--text-muted);">
+                        Subtotal: <strong th:text="${subtotal != null} ? 'R$ ' + ${subtotal} : 'R$ 0,00'">R$ 0,00</strong>
+                    </div>
+                    <div th:if="${desconto != null and desconto > 0}" style="margin-bottom: 8px; font-size: 0.9rem; color: #27ae60;">
+                        Desconto: <strong>- R$ <span th:text="${desconto}"></span></strong>
+                    </div>
+                    <div>
+                        <span class="cart-total-label">Total da Compra:</span>
+                        <span class="cart-total-value" th:text="${total != null} ? 'R$ ' + ${total} : 'R$ 0,00'">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="d-flex gap-3 justify-content-end" style="width: 100%;">
+                    <a th:href="@{/checkout}" class="btn-black" style="padding: 12px 35px; font-size: 0.9rem;">Finalizar Compra</a>
+                    <a th:href="@{/index}" class="btn-outline" style="padding: 12px 25px; font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;">Continuar Comprando</a>
                 </div>
             </div>
         </div>

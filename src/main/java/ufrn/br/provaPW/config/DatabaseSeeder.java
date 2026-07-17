@@ -38,6 +38,7 @@ public class DatabaseSeeder implements CommandLineRunner {
             c1.setImgUrl("/images/camisa-ov1.png");
             c1.setCodigoSku("APX-1001");
             c1.setIsDeleted(null);
+            c1.setEstoque(15);
 
             camisetas c2 = new camisetas();
             c2.setNome("Camiseta Heavyweight Streetwear");
@@ -48,6 +49,7 @@ public class DatabaseSeeder implements CommandLineRunner {
             c2.setImgUrl("/images/camisa-ov2.png");
             c2.setCodigoSku("APX-1002");
             c2.setIsDeleted(null);
+            c2.setEstoque(0); // Esgotada para testes!
 
             camisetas c3 = new camisetas();
             c3.setNome("Camiseta Oversized Acid Wash");
@@ -58,6 +60,7 @@ public class DatabaseSeeder implements CommandLineRunner {
             c3.setImgUrl("/images/camisa-ov3.png");
             c3.setCodigoSku("APX-1003");
             c3.setIsDeleted(null);
+            c3.setEstoque(8);
 
             camisetas c4 = new camisetas();
             c4.setNome("Camiseta Oversized Vintage Black");
@@ -68,6 +71,7 @@ public class DatabaseSeeder implements CommandLineRunner {
             c4.setImgUrl("/images/camisa-ov4.png");
             c4.setCodigoSku("APX-1004");
             c4.setIsDeleted(null);
+            c4.setEstoque(2); // Estoque baixo!
 
             camisetas c5 = new camisetas();
             c5.setNome("Camiseta Oversized Off-White");
@@ -78,6 +82,7 @@ public class DatabaseSeeder implements CommandLineRunner {
             c5.setImgUrl("/images/camisa-ov5.png");
             c5.setCodigoSku("APX-1005");
             c5.setIsDeleted(null);
+            c5.setEstoque(10);
 
             camisetas c6 = new camisetas();
             c6.setNome("Camiseta Classic Estampada");
@@ -87,6 +92,7 @@ public class DatabaseSeeder implements CommandLineRunner {
             c6.setTamanho("P");
             c6.setImgUrl("/images/camisa-ov1.png");
             c6.setCodigoSku("APX-1006");
+            c6.setEstoque(5);
             // Salvando uma camiseta deletada logicamente para verificação da tela admin
             c6.setIsDeleted(System.currentTimeMillis());
 

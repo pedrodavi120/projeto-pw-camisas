@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head th:replace="~{layout :: head('Resultados da Busca')}">
+    <title>Resultados da Busca</title>
+</head>
+<body>
+
+    <main class="page-container" style="min-height: 80vh; padding-top: 80px;">
+        <!-- Header title -->
+        <div class="text-center mb-5">
+            <span style="color: var(--purple-deep); font-size: 0.8rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; display: block; margin-bottom: 15px;">Galeria Apex</span>
+            <h1 class="page-title" style="margin-top: 0; margin-bottom: 10px;">Resultados da Busca</h1>
+            <p th:if="${busca != null and !busca.isEmpty()}" style="color: var(--text-muted); font-size: 1.1rem; font-weight: 300;">
+                Exibindo resultados para: <strong style="color: #000;" th:text="'&ldquo;' + ${busca} + '&rdquo;'"></strong>
+            </p>
+        </div>
+
+        <!-- Search Bar on the Results Page -->
+        <div style="max-width: 600px; margin: 0 auto 60px auto;">
+            <form th:action="@{/busca}" method="get" class="search-form-custom d-flex gap-2">
+                <input type="text" name="busca" th:value="${busca}" class="form-control-custom" placeholder="Buscar por outra camiseta..." style="margin-bottom: 0;">
+                <button type="submit" class="btn-black" style="padding: 10px 25px; min-width: 120px;">Buscar</button>
+                <a th:href="@{/index}" class="btn-outline" style="padding: 10px 20px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;">Limpar</a>
+            </form>
+        </div>
+
+        <!-- Product Grid Section -->
+        <section class="product-grid-section" style="padding: 0;">
+            <!-- Loop items that are not deleted -->
+            <div class="product-grid">
+                <div class="product-card" th:each="item : ${camisetas}">
+                    <!-- Image Container -->
+                    <div class="product-image-container" style="position: relative;">
+                        <img th:src="@{${item.imgUrl}}" src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=500" alt="Imagem do Produto">
+                        <!-- Overlay de Esgotado -->
+                        <div th:if="${item.estoque != null and item.estoque <= 0}" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; letter-spacing: 2px; font-size: 0.9rem;">
+                            ESGOTADO
+                        </div>
+                    </div>
+                    <!-- Product Information -->
+                    <div class="product-info" style="padding: 20px;">
+                        <h3 class="product-name" th:text="${item.nome}" style="font-weight: 600; margin-bottom: 8px;">Camiseta Minimalista</h3>
+                        <p class="product-price" th:text="'R$ ' + ${item.preco}" style="font-weight: 700; font-size: 1.05rem; margin-bottom: 15px;">R$ 180,00</p>
+                        
+                        <!-- Actions -->
+                        <div class="product-actions" style="margin-top: 5px;">
+                            <a th:if="${item.estoque != null and item.estoque > 0}" th:href="@{/adicionarCarrinho(id=${item.id}, tamanho='M')}" class="btn-black" style="font-size: 0.75rem; padding: 8px 15px; border-radius: 4px;">Adicionar</a>
+                            <span th:if="${item.estoque != null and item.estoque <= 0}" class="btn-black" style="font-size: 0.75rem; padding: 8px 15px; border-radius: 4px; opacity: 0.5; cursor: not-allowed; text-decoration: line-through;">Esgotado</span>
+                            <a th:href="@{/detalhe/{id}(id=${item.id})}" class="btn-outline" style="font-size: 0.75rem; padding: 8px 15px; border-radius: 4px; display: inline-block;">Detalhes</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div th:if="${#lists.isEmpty(camisetas)}" class="text-center py-5" style="width: 100%; grid-column: 1 / -1;">
+                    <p style="color: var(--text-muted); font-size: 1.1rem; letter-spacing: 1px; text-transform: uppercase;">Nenhum produto corresponde à sua pesquisa.</p>
+                    <a th:href="@{/index}" class="btn-black mt-3" style="padding: 12px 30px; font-size: 0.8rem;">Ver Todos os Produtos</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{layout :: footer}"></footer>
+
+</body>
+</html>
